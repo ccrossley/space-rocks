@@ -1,0 +1,16 @@
+---
+description: Space Rocks project constitution — authority, state, and agent boundaries
+alwaysApply: true
+---
+
+# Space Rocks
+
+Read [PROJECT.md](../../PROJECT.md) before architectural decisions.
+
+- PC host is authoritative; phones send intents only.
+- State must be JSON-serializable; no Three.js objects in save data.
+- UI reflects state; UI does not own simulation state.
+- Minigames return `MinigameResult`; never write save data directly.
+- Ship resource simulation lives only in `src/ship/` (Ship Systems Agent).
+- Contracts in `docs/contracts/` are authoritative for interfaces and messages.
+- Prefer adaptation over rewrite; Integration resolves boundary disputes.

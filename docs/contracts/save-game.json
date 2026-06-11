@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goodgriefgames.local/space-rocks/schemas/save-game.json",
+  "title": "SpaceRocksSaveGame",
+  "type": "object",
+  "required": ["saveVersion", "meta", "progression", "ship", "crew", "cargo", "world"],
+  "additionalProperties": false,
+  "properties": {
+    "saveVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Increment when breaking save shape; provide migration in src/core/save/"
+    },
+    "meta": {
+      "type": "object",
+      "required": ["createdAt", "updatedAt", "playTimeSeconds"],
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "playTimeSeconds": { "type": "number", "minimum": 0 },
+        "slotId": { "type": "string" }
+      }
+    },
+    "progression": {
+      "type": "object",
+      "required": ["flags", "unlocks"],
+      "additionalProperties": false,
+      "properties": {
+        "flags": {
+          "type": "object",
+          "additionalProperties": { "type": ["boolean", "string", "number"] }
+        },
+        "unlocks": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "ship": {
+      "type": "object",
+      "required": ["hull", "fuel", "power", "heat", "modules"],
+      "additionalProperties": false,
+      "properties": {
+        "hull": {
+          "type": "object",
+          "required": ["current", "max"],
+          "properties": {
+            "current": { "type": "number", "minimum": 0 },
+            "max": { "type": "number", "minimum": 0 },
+            "breaches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["compartmentId", "severity"],
+                "properties": {
+                  "compartmentId": { "type": "string" },
+                  "severity": { "type": "number", "minimum": 0, "maximum": 1 }
+                }
+              }
+            }
+          }
+        },
+        "fuel": {
+          "type": "object",
+          "required": ["current", "max"],
+          "properties": {
+            "current": { "type": "number", "minimum": 0 },
+            "max": { "type": "number", "minimum": 0 }
+          }
+        },
+        "power": {
+          "type": "object",
+          "required": ["generation", "draw", "routing"],
+          "properties": {
+            "generation": { "type": "number" },
+            "draw": { "type": "number" },
+            "routing": {
+              "type": "object",
+              "additionalProperties": { "type": "number" }
+            }
+          }
+        },
+        "heat": {
+          "type": "object",
+          "required": ["current", "max"],
+          "properties": {
+            "current": { "type": "number", "minimum": 0 },
+            "max": { "type": "number", "minimum": 0 }
+          }
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "health", "enabled"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "health": { "type": "number", "minimum": 0, "maximum": 1 },
+              "enabled": { "type": "boolean" },
+              "compartmentId": { "type": "string" }
+            }
+          }
+        },
+        "upgrades": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "crew": {
+      "type": "object",
+      "required": ["members", "assignments"],
+      "additionalProperties": false,
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "role"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "role": { "type": "string" },
+              "status": { "enum": ["healthy", "injured", "incapacitated"] }
+            }
+          }
+        },
+        "assignments": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "stationId -> crewMemberId"
+        }
+      }
+    },
+    "cargo": {
+      "type": "object",
+      "required": ["capacity", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "capacity": { "type": "number", "minimum": 0 },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "quantity"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "quantity": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "world": {
+      "type": "object",
+      "required": ["routeSeed", "currentRouteId", "discovered", "travelState"],
+      "additionalProperties": false,
+      "properties": {
+        "routeSeed": { "type": "integer" },
+        "currentRouteId": { "type": ["string", "null"] },
+        "discovered": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "travelState": {
+          "type": "object",
+          "required": [
+            "segmentIndex",
+            "levelProgress",
+            "lateralOffset",
+            "speed",
+            "heading",
+            "activePathAssetId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "segmentIndex": { "type": "integer", "minimum": 0 },
+            "levelProgress": { "type": "number", "minimum": 0, "maximum": 1 },
+            "lateralOffset": { "type": "number" },
+            "speed": { "type": "number", "minimum": 0 },
+            "heading": { "type": "number" },
+            "activePathAssetId": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "description": "Ephemeral; omitted or cleared on save — not required for persistence",
+      "properties": {
+        "phase": { "type": "string" },
+        "activeEncounterId": { "type": ["string", "null"] },
+        "activeMinigameSessionId": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+---
+description: Define contracts before implementation
+globs: src/**/*
+alwaysApply: false
+---
+
+# Contracts First
+
+Before adding cross-module APIs:
+
+1. Update the relevant doc in `docs/contracts/`.
+2. Implement against the documented interface.
+3. Run Integration review for boundary changes.
+
+WebSocket messages must match `docs/contracts/ws-host-client.json`.
+Save payloads must match `docs/contracts/save-game.json`.

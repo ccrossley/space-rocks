@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goodgriefgames.local/space-rocks/schemas/ws-host-client.json",
+  "title": "SpaceRocksWebSocketMessage",
+  "description": "Protocol version 1. Host is authoritative. Clients send intents only.",
+  "oneOf": [
+    { "$ref": "#/$defs/Handshake" },
+    { "$ref": "#/$defs/HandshakeAck" },
+    { "$ref": "#/$defs/StateSync" },
+    { "$ref": "#/$defs/PlayerIntent" },
+    { "$ref": "#/$defs/EncounterUpdate" },
+    { "$ref": "#/$defs/MinigameUpdate" },
+    { "$ref": "#/$defs/Error" },
+    { "$ref": "#/$defs/Ping" },
+    { "$ref": "#/$defs/Pong" }
+  ],
+  "$defs": {
+    "Handshake": {
+      "type": "object",
+      "required": ["type", "protocolVersion", "role", "clientId"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "Handshake" },
+        "protocolVersion": { "type": "integer", "const": 1 },
+        "role": { "enum": ["host", "phone"] },
+        "clientId": { "type": "string", "minLength": 1 },
+        "displayName": { "type": "string" },
+        "reconnectToken": { "type": "string" }
+      }
+    },
+    "HandshakeAck": {
+      "type": "object",
+      "required": ["type", "sessionId", "playerId", "assignedRole"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "HandshakeAck" },
+        "sessionId": { "type": "string" },
+        "playerId": { "type": "string" },
+        "assignedRole": { "type": "string" },
+        "reconnectToken": { "type": "string" }
+      }
+    },
+    "StateSync": {
+      "type": "object",
+      "required": ["type", "tick", "phase", "ship", "encounter", "travel"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "StateSync" },
+        "tick": { "type": "integer", "minimum": 0 },
+        "phase": { "enum": ["menu", "travel", "encounter", "minigame", "paused"] },
+        "ship": { "type": "object" },
+        "encounter": { "type": ["object", "null"] },
+        "minigame": { "type": ["object", "null"] },
+        "travel": { "$ref": "#/$defs/TravelSnapshot" }
+      }
+    },
+    "TravelSnapshot": {
+      "type": "object",
+      "required": [
+        "routeId",
+        "segmentIndex",
+        "levelProgress",
+        "lateralOffset",
+        "speed",
+        "heading",
+        "activePathAssetId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "routeId": { "type": "string", "minLength": 1 },
+        "segmentIndex": { "type": "integer", "minimum": 0 },
+        "levelProgress": { "type": "number", "minimum": 0, "maximum": 1 },
+        "lateralOffset": { "type": "number" },
+        "speed": { "type": "number", "minimum": 0 },
+        "heading": { "type": "number" },
+        "activePathAssetId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "TravelIntentPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "held": { "type": "boolean" }
+      }
+    },
+    "PlayerIntent": {
+      "type": "object",
+      "required": ["type", "playerId", "intentType", "payload"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "PlayerIntent" },
+        "playerId": { "type": "string" },
+        "intentType": {
+          "type": "string",
+          "description": "Travel intents (phase travel): accelerate, brake, turnPort, turnStarboard — see docs/contracts/travel.md"
+        },
+        "payload": {
+          "$ref": "#/$defs/TravelIntentPayload",
+          "description": "Sprint 0: travel intents only. Extended in future protocol versions."
+        },
+        "tick": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "EncounterUpdate": {
+      "type": "object",
+      "required": ["type", "encounter"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "EncounterUpdate" },
+        "encounter": { "type": "object" }
+      }
+    },
+    "MinigameUpdate": {
+      "type": "object",
+      "required": ["type", "sessionId", "minigameState"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "MinigameUpdate" },
+        "sessionId": { "type": "string" },
+        "minigameState": { "type": "object" }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "required": ["type", "code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "Error" },
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "relatedMessageType": { "type": "string" }
+      }
+    },
+    "Ping": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "Ping" }
+      }
+    },
+    "Pong": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "const": "Pong" }
+      }
+    }
+  }
+}

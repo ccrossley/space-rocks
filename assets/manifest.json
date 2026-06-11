@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "driftway.sprint0_slice_01.path",
+      "type": "driftway.path",
+      "path": "driftways/sprint0_slice_01/combined_path.gltf",
+      "format": "gltf",
+      "tags": ["sprint0", "driftway"]
+    },
+    {
+      "id": "driftway.sprint0_slice_01.graph",
+      "type": "driftway.graph",
+      "path": "driftways/sprint0_slice_01/level_path_data.json",
+      "format": "json",
+      "tags": ["sprint0", "driftway"]
+    },
+    {
+      "id": "ship.merchant.default",
+      "type": "ship.mesh",
+      "path": "ships/merchant_default.gltf",
+      "format": "gltf",
+      "tags": ["merchant", "player"]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Space Rocks — Host (PC)</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/src/ui/shared/styles/tokens.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #0a0e14;
+        color: #c7cdd7;
+        font-family: system-ui, sans-serif;
+      }
+
+      #app {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
+      #render-root {
+        position: absolute;
+        inset: 0;
+      }
+
+      #ui-root {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      #ui-root * {
+        pointer-events: auto;
+      }
+
+      #boot-error {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+        color: #f87171;
+        font-family: ui-monospace, monospace;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="render-root" aria-hidden="true"></div>
+      <div id="ui-root"></div>
+      <div id="boot-error" hidden></div>
+    </div>
+    <script type="module">
+      import { bootstrapPcUi } from '../src/ui/pc/bootstrapPcUi.js';
+      import { initClientRenderShell } from '../src/render/initClientRenderShell.js';
+
+      const uiRoot = document.getElementById('ui-root');
+      const renderRoot = document.getElementById('render-root');
+      const bootError = document.getElementById('boot-error');
+
+      /**
+       * PC view connects to the Node authoritative host via WebSocket.
+       * Simulation runs only in `npm run start:host` — not in this tab.
+       */
+      async function boot() {
+        const pc = bootstrapPcUi(uiRoot, { useRemoteHost: true });
+
+        await pc.connectPromise;
+
+        await initClientRenderShell(renderRoot, {
+          getSnapshots: () => {
+            const sync = pc.mirror.getSnapshot();
+            if (!sync) {
+              return { phase: 'menu', ship: {}, travel: null };
+            }
+            return {
+              phase: sync.phase,
+              ship: sync.ship,
+              travel: sync.travel,
+            };
+          },
+        });
+      }
+
+      boot().catch((err) => {
+        bootError.hidden = false;
+        bootError.textContent = [
+          'Failed to link to authoritative host.',
+          'Run: npm run start:host',
+          '',
+          String(err),
+        ].join('\n');
+      });
+    </script>
+  </body>
+</html>
